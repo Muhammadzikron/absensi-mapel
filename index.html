@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Absensi MAPEL – SMP/SMA (Kelas 7–12)</title>
+<meta name="theme-color" content="#22c55e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{
+  --bg:#0f172a; --card:#111827; --muted:#1f2937; --text:#e5e7eb; --sub:#9ca3af;
+  --brand:#22c55e; --brand2:#16a34a; --accent:#38bdf8; --danger:#ef4444;
+  --radius:16px; --shadow:0 10px 25px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#0b1220,#0f172a);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding:20px;display:flex;justify-content:center}
+.container{width:100%;max-width:1280px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+header.card{display:grid;gap:12px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(18px,2.5vw,26px)}
+.sub{color:var(--sub);font-size:13px}
+
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.group{display:flex;gap:8px;align-items:center;background:var(--muted);padding:8px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.08)}
+label{font-size:13px;color:var(--sub)}
+select,input[type=date],input[type=text]{background:#0b1220;color:var(--text);border:1px solid rgba(255,255,255,.15);padding:8px 10px;border-radius:10px;min-height:36px}
+.btn{cursor:pointer;border:none;border-radius:12px;padding:10px 14px;font-weight:600}
+.btn-primary{background:var(--brand);color:#08130a}
+.btn-primary:hover{background:var(--brand2)}
+.btn-outline{background:transparent;color:var(--text);border:1px solid rgba(255,255,255,.2)}
+.btn-danger{background:var(--danger);color:#fff}
+
+.table-wrap{margin-top:12px;overflow-x:auto;border-radius:12px;border:1px solid rgba(255,255,255,.06)}
+table{width:100%;border-collapse:collapse;min-width:1000px}
+th,td{padding:10px 12px;text-align:center}
+thead th{position:sticky;top:0;background:#0d1425;border-bottom:1px solid rgba(255,255,255,.08)}
+tbody tr:nth-child(odd){background:rgba(255,255,255,.03)}
+td:first-child,th:first-child{text-align:left}
+.name-input{width:100%;background:#0b1220;color:var(--text);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:6px 8px;min-width:200px}
+.radios{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.badge{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(56,189,248,.15);border:1px solid rgba(56,189,248,.35);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:12px}
+
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.logo{height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.15)}
+
+@media print{
+  body{background:#fff;color:#000;padding:0}
+  .card, .table-wrap{box-shadow:none;border:1px solid #ccc}
+  header .toolbar, .controls .group:last-child{display:none}
+  .container{max-width:none;padding:0;margin:0}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="card">
+    <div class="top">
+      <div style="display:flex;gap:10px;align-items:center">
+        <img src="logo-sekolah.png" alt="Logo Sekolah" class="logo"/>
+        <div>
+          <h1>Absensi MAPEL – Multi Kelas (7–12)</h1>
+          <div class="sub">Pilih Mapel, Kelas, dan Rombel. Data siswa per rombel bisa diimpor/ekspor. Absensi tersimpan per tanggal & rombel & mapel.</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button class="btn btn-outline" id="installBtn">Pasang Aplikasi</button>
+        <button class="btn btn-outline" id="exportBtn">Ekspor CSV</button>
+        <button class="btn btn-outline" id="printBtn">Cetak</button>
+        <button class="btn btn-danger" id="resetBtn" title="Kosongkan absensi tanggal ini">Reset Hari Ini</button>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="group">
+        <label for="mapel">Mapel:</label>
+        <select id="mapel">
+          <option>Pendidikan Agama</option>
+          <option>Bahasa Indonesia</option>
+          <option>Matematika</option>
+          <option>IPA</option>
+          <option>IPS</option>
+          <option>Bahasa Inggris</option>
+          <option>BK</option>
+          <option>Penjas</option>
+          <option>Sejarah</option>
+          <option>TIK</option>
+        </select>
+      </div>
+      <div class="group">
+        <label for="level">Kelas:</label>
+        <select id="level">
+          <option value="7">7</option>
+          <option value="8">8</option>
+          <option value="9">9</option>
+          <option value="10">10</option>
+          <option value="11">11</option>
+          <option value="12">12</option>
+        </select>
+      </div>
+      <div class="group">
+        <label for="rombel">Rombel:</label>
+        <select id="rombel"></select>
+      </div>
+      <div class="group">
+        <label for="datePicker">Tanggal:</label>
+        <input type="date" id="datePicker" />
+      </div>
+      <div class="group">
+        <label for="tema">Topik/Tema MAPEL:</label>
+        <input type="text" id="tema" placeholder="Contoh: Persamaan Linear / Simple Past Tense" style="width:300px"/>
+      </div>
+      <div class="group">
+        <button class="btn btn-outline" id="addRowBtn">Tambah 5 siswa</button>
+        <button class="btn btn-outline" id="bulkHadirBtn">Semua Hadir</button>
+        <button class="btn btn-outline" id="bulkKosongBtn">Kosongkan</button>
+      </div>
+      <div class="group">
+        <label>Roster:</label>
+        <button class="btn btn-outline" id="exportRosterBtn">Ekspor Roster</button>
+        <input type="file" id="importRosterFile" accept=".csv" style="display:none">
+        <button class="btn btn-outline" id="importRosterBtn">Impor Roster CSV</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="card" style="margin-top:12px">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nama Siswa</th>
+            <th>Status</th>
+            <th>Catatan</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <b>Rekap</b>
+        <div id="rekap" class="sub">—</div>
+      </div>
+      <div class="card">
+        <b>Petunjuk</b>
+        <div class="sub">
+          <ul>
+            <li>Roster per rombel tersimpan di perangkat. Gunakan <b>Ekspor/Impor Roster</b> untuk berbagi ke guru lain.</li>
+            <li>Absensi tersimpan per: <b>Mapel + Kelas + Rombel + Tanggal</b>.</li>
+            <li>Status: <b>Hadir</b>, <b>Izin</b>, <b>Sakit</b>, <b>Alfa</b>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+// ==== PWA install prompt ====
+let deferredPrompt=null;
+const installBtn=document.getElementById('installBtn');
+window.addEventListener('beforeinstallprompt',(e)=>{e.preventDefault();deferredPrompt=e;installBtn.style.display='inline-block';});
+installBtn.addEventListener('click',async()=>{if(!deferredPrompt) return; deferredPrompt.prompt(); deferredPrompt=null;});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js'));}
+
+// Konfigurasi jumlah rombel per level
+const ROMBEL_COUNT = {7:4, 8:4, 9:4, 10:2, 11:3, 12:3};
+const ROMBEL_LABELS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+
+const STATUS = ["Hadir","Izin","Sakit","Alfa"];
+
+const LS_ROSTER = (lvl, r) => `mapel:roster:${lvl}${r}`;
+const LS_DAY = (mapel, lvl, r, d) => `mapel:day:${mapel}:${lvl}${r}:${d}`;
+
+const pad=n=>String(n).padStart(2,'0');
+const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+
+const mapelSel = document.getElementById('mapel');
+const levelSel = document.getElementById('level');
+const rombelSel = document.getElementById('rombel');
+const datePicker = document.getElementById('datePicker');
+const tema = document.getElementById('tema');
+const tbody = document.getElementById('tbody');
+const rekap = document.getElementById('rekap');
+
+const addRowBtn = document.getElementById('addRowBtn');
+const bulkHadirBtn = document.getElementById('bulkHadirBtn');
+const bulkKosongBtn = document.getElementById('bulkKosongBtn');
+const exportBtn = document.getElementById('exportBtn');
+const printBtn = document.getElementById('printBtn');
+const resetBtn = document.getElementById('resetBtn');
+const exportRosterBtn = document.getElementById('exportRosterBtn');
+const importRosterBtn = document.getElementById('importRosterBtn');
+const importRosterFile = document.getElementById('importRosterFile');
+
+function fillRombelOptions(){
+  const lvl = Number(levelSel.value);
+  rombelSel.innerHTML = "";
+  const count = ROMBEL_COUNT[lvl] || 1;
+  for(let i=0;i<count;i++){
+    const opt = document.createElement('option');
+    opt.value = ROMBEL_LABELS[i];
+    opt.textContent = ROMBEL_LABELS[i];
+    rombelSel.appendChild(opt);
+  }
+}
+
+function loadRoster(){
+  const key = LS_ROSTER(levelSel.value, rombelSel.value);
+  const raw = localStorage.getItem(key);
+  if(!raw) return [];
+  try{ const arr = JSON.parse(raw); return Array.isArray(arr)? arr : []; }catch{return []}
+}
+
+function saveRoster(list){
+  const key = LS_ROSTER(levelSel.value, rombelSel.value);
+  localStorage.setItem(key, JSON.stringify(list));
+}
+
+function loadDay(){
+  const key = LS_DAY(mapelSel.value, levelSel.value, rombelSel.value, datePicker.value);
+  const raw = localStorage.getItem(key);
+  if(!raw) return {rows:[]};
+  try{ const d = JSON.parse(raw); return d && Array.isArray(d.rows) ? d : {rows:[]}; } catch { return {rows:[]} }
+}
+
+function saveDay(data){
+  const key = LS_DAY(mapelSel.value, levelSel.value, rombelSel.value, datePicker.value);
+  localStorage.setItem(key, JSON.stringify(data));
+}
+
+function ensureRowsLen(data, len){
+  while(data.rows.length < len){ data.rows.push({status:"", note:""}); }
+  if(data.rows.length > len) data.rows.length = len;
+}
+
+function render(){
+  const roster = loadRoster();
+  const data = loadDay();
+  ensureRowsLen(data, roster.length);
+
+  tbody.innerHTML = "";
+  roster.forEach((name, idx)=>{
+    const tr = document.createElement('tr');
+
+    const tdNo = document.createElement('td'); tdNo.textContent = idx+1; tr.appendChild(tdNo);
+
+    const tdName = document.createElement('td');
+    const inp = document.createElement('input'); inp.type='text'; inp.className='name-input'; inp.value=name;
+    inp.addEventListener('change', e=>{
+      const list = loadRoster(); list[idx] = e.target.value || list[idx]; saveRoster(list); // update name
+    });
+    tdName.appendChild(inp); tr.appendChild(tdName);
+
+    const tdStatus = document.createElement('td');
+    const sel = document.createElement('select');
+    STATUS.forEach(s=>{ const o=document.createElement('option'); o.value=s; o.textContent=s; sel.appendChild(o); });
+    const blank = document.createElement('option'); blank.value=""; blank.textContent="—"; sel.insertBefore(blank, sel.firstChild);
+    sel.value = data.rows[idx].status || "";
+    sel.addEventListener('change', e=>{ data.rows[idx].status=e.target.value; saveDay(data); updateRekap(data); });
+    tdStatus.appendChild(sel); tr.appendChild(tdStatus);
+
+    const tdNote = document.createElement('td');
+    const note = document.createElement('input'); note.type='text'; note.placeholder='Catatan (opsional)'; note.className='name-input';
+    note.value = data.rows[idx].note || "";
+    note.addEventListener('change', e=>{ data.rows[idx].note = e.target.value || ""; saveDay(data); });
+    tdNote.appendChild(note); tr.appendChild(tdNote);
+
+    tbody.appendChild(tr);
+  });
+
+  updateRekap(data);
+}
+
+function updateRekap(data){
+  const cnt = {"Hadir":0,"Izin":0,"Sakit":0,"Alfa":0,"":0};
+  data.rows.forEach(r=>{ cnt[r.status??""] = (cnt[r.status??""]||0)+1; });
+  rekap.innerHTML = `
+    <span class="badge">Hadir: ${cnt["Hadir"]||0}</span>
+    <span class="badge">Izin: ${cnt["Izin"]||0}</span>
+    <span class="badge">Sakit: ${cnt["Sakit"]||0}</span>
+    <span class="badge">Alfa: ${cnt["Alfa"]||0}</span>
+    <span class="badge">Belum dipilih: ${cnt[""]||0}</span>`;
+}
+
+function addRows(n=5){
+  const roster = loadRoster();
+  for(let i=0;i<n;i++) roster.push("");
+  saveRoster(roster);
+  render();
+}
+
+function toCSV(rows){
+  return '\\ufeff' + rows.map(r=>r.map(v=>{
+    const s=String(v??''); return (s.includes(',')||s.includes('\\n')||s.includes('\"')) ? '\"'+s.replace(/\"/g,'\"\"')+'\"' : s;
+  }).join(',')).join('\\n');
+}
+
+function exportCSV(){
+  const mapel = mapelSel.value;
+  const lvl = levelSel.value;
+  const r = rombelSel.value;
+  const iso = datePicker.value;
+  const roster = loadRoster();
+  const data = loadDay();
+  const cnt = {"Hadir":0,"Izin":0,"Sakit":0,"Alfa":0,"":0};
+  data.rows.forEach(rw=>{ cnt[rw.status??""]=(cnt[rw.status??""]||0)+1; });
+
+  const rows = [];
+  rows.push(["Absensi MAPEL", mapel]);
+  rows.push(["Kelas", `${lvl}${r}`]);
+  rows.push(["Tanggal", iso]);
+  rows.push(["Topik/Tema", document.getElementById('tema').value||""]);
+  rows.push([]);
+  rows.push(["No","Nama Siswa","Status","Catatan"]);
+  roster.forEach((nm, i)=>{
+    const rw = data.rows[i] || {status:"", note:""};
+    rows.push([i+1, nm, rw.status||"", rw.note||""]);
+  });
+  rows.push([]);
+  rows.push(["Rekap"]);
+  rows.push(["Hadir", cnt["Hadir"]||0]);
+  rows.push(["Izin", cnt["Izin"]||0]);
+  rows.push(["Sakit", cnt["Sakit"]||0]);
+  rows.push(["Alfa", cnt["Alfa"]||0]);
+  rows.push(["Belum dipilih", cnt[""]||0]);
+
+  const csv = toCSV(rows);
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download=`Absensi_${mapel}_${lvl}${r}_${iso}.csv`;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{document.body.removeChild(a); URL.revokeObjectURL(url);}, 800);
+}
+
+function resetDay(){
+  if(!confirm('Kosongkan absensi untuk kombinasi Mapel+Kelas+Rombel pada tanggal ini?')) return;
+  saveDay({rows:[]});
+  render();
+}
+
+function exportRoster(){
+  const roster = loadRoster();
+  const lvl = levelSel.value;
+  const r = rombelSel.value;
+  const rows = [["No","Nama Siswa"]];
+  roster.forEach((nm, i)=> rows.push([i+1, nm]));
+  const csv = toCSV(rows);
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download=`Roster_Kelas${lvl}${r}.csv`;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{document.body.removeChild(a); URL.revokeObjectURL(url);}, 800);
+}
+
+function importRosterCSV(file){
+  const reader = new FileReader();
+  reader.onload = e=>{
+    const text = e.target.result;
+    const lines = text.split(/\\r?\\n/).map(s=>s.trim()).filter(Boolean);
+    const names = [];
+    for(let i=0;i<lines.length;i++){
+      const parts = lines[i].split(',');
+      let nm = parts.length>1 ? parts.slice(1).join(',').trim() : parts[0].trim();
+      if(i===0 && /nama/i.test(nm)) continue; // skip header
+      if(nm) names.push(nm);
+    }
+    saveRoster(names);
+    render();
+    alert(`Impor selesai: ${names.length} siswa.`);
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+function init(){
+  // set rombel options
+  fillRombelOptions();
+  // default date today
+  datePicker.value = todayISO();
+
+  mapelSel.addEventListener('change', render);
+  levelSel.addEventListener('change', ()=>{ fillRombelOptions(); render(); });
+  rombelSel.addEventListener('change', render);
+  datePicker.addEventListener('change', render);
+  document.getElementById('tema').addEventListener('change', ()=>{
+    const d = loadDay();
+    d.topic = document.getElementById('tema').value || "";
+    saveDay(d);
+  });
+
+  addRowBtn.addEventListener('click', ()=>addRows(5));
+  bulkHadirBtn.addEventListener('click', ()=>{
+    const d = loadDay();
+    d.rows = d.rows.map(r => ({...r, status: "Hadir"}));
+    saveDay(d); render();
+  });
+  bulkKosongBtn.addEventListener('click', ()=>{
+    const d = loadDay();
+    d.rows = d.rows.map(r => ({...r, status: "" , note: r.note||""}));
+    saveDay(d); render();
+  });
+
+  exportBtn.addEventListener('click', exportCSV);
+  printBtn.addEventListener('click', ()=>window.print());
+  resetBtn.addEventListener('click', resetDay);
+
+  exportRosterBtn.addEventListener('click', exportRoster);
+  importRosterBtn.addEventListener('click', ()=>importRosterFile.click());
+  importRosterFile.addEventListener('change', e=>{
+    const f = e.target.files[0]; if(!f) return;
+    importRosterCSV(f); importRosterFile.value="";
+  });
+
+  // initial render
+  render();
+}
+init();
+</script>
+</body>
+</html>
